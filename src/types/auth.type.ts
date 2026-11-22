@@ -1,7 +1,7 @@
 import type { SuccessReponseApi } from './utils.type'
 
 export type RegisterAndLoginResponse = SuccessReponseApi<{
-  acess_token: string
+  access_token: string
   refresh_token: string
   user_id: string
 }>

@@ -25,6 +25,9 @@ const authApi = {
   },
   resetPassword(body: { forgot_password_token: string; password: string; confirm_Password: string }) {
     return http.post('users/reset-password', body)
+  },
+  refreshToken(body: { refresh_Token: string }) {
+    return http.post<RegisterAndLoginResponse>('/users/refresh-token', body)
   }
 }
 

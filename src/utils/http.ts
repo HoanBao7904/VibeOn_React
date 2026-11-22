@@ -1,77 +1,158 @@
-import type { AxiosError, AxiosInstance } from 'axios'
-import axios from 'axios'
-import { clearStorage, getAccessToken, getRefreshToken, setAccessToken, setRefetchToken } from './auth'
 import type { RegisterAndLoginResponse } from '~/types/auth.type'
+import { clearStorage, getAccessToken, getRefreshToken, setAccessToken, setRefetchToken } from './auth'
 import { toast } from 'react-toastify'
+import type { AxiosError, AxiosInstance } from 'axios'
 import config from '~/contexts/config.contexts'
+import axios from 'axios'
+import authApi from '~/apis/auth.api'
+import type { RetryableConfig } from '~/types/utils.type'
 class Http {
   instance: AxiosInstance
   private accessToken: string
   private refreshToken: string
+
+  // chống spam nhiều request refresh cùng lúc
+  private refreshTokenRequest: Promise<RegisterAndLoginResponse> | null
+
   constructor() {
     this.accessToken = getAccessToken() || ''
     this.refreshToken = getRefreshToken() || ''
+
+    this.refreshTokenRequest = null
+
     this.instance = axios.create({
       baseURL: config.BASEURL,
-      timeout: 10000, //nghia là nếu request không được phản hồi trong vòng 10 giây thì sẽ bị hủy
+      timeout: 10000,
       headers: {
         'Content-Type': 'application/json'
       }
     })
 
+    // REQUEST INTERCEPTOR
     this.instance.interceptors.request.use(
-      //chạy trước khi gửi request
       (config) => {
-        console.log(config)
         if (this.accessToken && config.headers) {
-          //kiểm tra xem accessToken có tồn tại và config.headers có tồn tại hay không
-          config.headers.Authorization = `Bearer ${this.accessToken}` //nếu có thì thêm accessToken vào header của request
-
-          return config
+          config.headers.Authorization = `Bearer ${this.accessToken}`
         }
-        return config //nếu không có accessToken thì trả về config mà không thêm gì vào header
+
+        return config
       },
-      (error: AxiosError) => {
-        Promise.reject(error) //nếu có lỗi xảy ra trong quá trình gửi request thì trả về lỗi đó
-      }
+      (error) => Promise.reject(error)
     )
 
+    // RESPONSE INTERCEPTOR
     this.instance.interceptors.response.use(
       async (response) => {
         const url = response.config.url
+
         if (url?.endsWith('/login') || url?.endsWith('/register')) {
-          this.accessToken = (response.data as RegisterAndLoginResponse).result.acess_token
-          this.refreshToken = (response.data as RegisterAndLoginResponse).result.refresh_token
+          const data = response.data as RegisterAndLoginResponse
+
+          this.accessToken = data.result.access_token
+
+          this.refreshToken = data.result.refresh_token
+
           setAccessToken(this.accessToken)
           setRefetchToken(this.refreshToken)
-          // try {
-          //   const profileResponse = await this.instance.get('/users/me')
-          // setProfile(profileResponse.data.result)
-          // } catch (error) {
-          //   console.log('Lấy profile thất bại:', error)
-          // }
-        } else if (url?.endsWith('/logout')) {
+        }
+
+        if (url?.endsWith('/logout')) {
           this.accessToken = ''
           this.refreshToken = ''
+
           clearStorage()
         }
+
         return response
       },
 
-      function (error: AxiosError) {
-        if (error.response?.status !== 422) {
-          //lỗi ktr xem dữ liệu gửi lên có thiếu trường hoặc ko đúng định dạng
+      async (error: AxiosError) => {
+        const response = error.response
+
+        const originalRequest = error.config as RetryableConfig | undefined //dòng này axios trả về cấu hình lỗi chi tiết
+
+        if (response?.status !== 422) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const data: any | undefined = error.response?.data
-          const message = data.message || error.message
-          toast.error(message)
-        }
-        if (error.response?.status === 401) {
-          //lỗi này token hết hạn hoặc chưa đăng nhập
-          clearStorage()
+          const data: any = response?.data
+
+          const message = data?.message || error.message
+
+          if (response?.status !== 401) {
+            toast.error(message)
+          }
         }
 
-        return Promise.reject(error) //dòng này trả về lỗi để có thể xử lý ở nơi gọi hàm http
+        const isRefreshTokenRequest = originalRequest?.url?.includes('/users/refresh-token')
+
+        if (
+          response?.status === 401 &&
+          !isRefreshTokenRequest &&
+          originalRequest &&
+          !originalRequest?.hasRetried &&
+          this.refreshToken
+        ) {
+          originalRequest.hasRetried = true
+
+          try {
+            /**
+             * chỉ tạo request refresh đầu tiên
+             */
+            if (!this.refreshTokenRequest) {
+              this.refreshTokenRequest = authApi
+                .refreshToken({ refresh_Token: this.refreshToken })
+                .then((res) => {
+                  console.log(res.data)
+                  return res.data
+                })
+                .finally(() => {
+                  this.refreshTokenRequest = null
+                })
+            }
+
+            /**
+             * tất cả request cùng await
+             */
+            const refreshData = await this.refreshTokenRequest
+
+            const { access_token, refresh_token } = refreshData.result
+
+            /**
+             * update memory
+             */
+            this.accessToken = access_token
+
+            this.refreshToken = refresh_token
+
+            /**
+             * update localStorage
+             */
+            setAccessToken(access_token)
+            setRefetchToken(refresh_token)
+
+            /**
+             * update request cũ
+             */
+            originalRequest.headers.Authorization = `Bearer ${access_token}`
+
+            /**
+             * retry request
+             */
+            return this.instance(originalRequest)
+          } catch (refreshError) {
+            this.accessToken = ''
+            this.refreshToken = ''
+
+            clearStorage()
+
+            toast.error('Phiên đăng nhập đã hết hạn')
+
+            window.location.href = '/login'
+
+            return Promise.reject(refreshError)
+          }
+        }
+
+        return Promise.reject(error)
       }
     )
   }
