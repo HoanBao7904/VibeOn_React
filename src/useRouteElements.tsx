@@ -10,6 +10,7 @@ import EmailVerifyPending from './pages/EmailVerifyPending'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import HomeFeeds from './pages/HomeFeeds'
+import HistoryPage from './pages/HistoryPage'
 
 export default function useRouteElements() {
   const routeElement = useRoutes([
@@ -38,6 +39,14 @@ export default function useRouteElements() {
       element: (
         <MainLayout>
           <Me />
+        </MainLayout>
+      )
+    },
+    {
+      path: '/history',
+      element: (
+        <MainLayout>
+          <HistoryPage />
         </MainLayout>
       )
     },
