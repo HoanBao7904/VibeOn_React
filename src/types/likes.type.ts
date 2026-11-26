@@ -16,6 +16,9 @@ export interface itemLike {
     }[]
     guest_views: number
     user_views: number
+    like_count: number
+    bookmark_count: number
+    comment_count: number
     created_at: string
     updated_at: string
   }
@@ -25,7 +28,8 @@ export interface itemLike {
     username: string
     avatar: string
   }
-  bookmarked_at: string
+  bookmarked_at?: string
+  liked_at?: string
 }
 
 interface likeResults {
