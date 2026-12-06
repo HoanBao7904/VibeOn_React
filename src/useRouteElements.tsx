@@ -11,6 +11,8 @@ import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import HomeFeeds from './pages/HomeFeeds'
 import HistoryPage from './pages/HistoryPage'
+import Notifications from './pages/Notifications'
+// import Bookmarks from './pages/Bookmarks'
 
 export default function useRouteElements() {
   const routeElement = useRoutes([
@@ -43,7 +45,7 @@ export default function useRouteElements() {
       )
     },
     {
-      path: '/history',
+      path: '/historys',
       element: (
         <MainLayout>
           <HistoryPage />
@@ -65,6 +67,14 @@ export default function useRouteElements() {
     {
       path: '/reset-password',
       element: <ResetPassword />
+    },
+    {
+      path: '/notifications',
+      element: (
+        <MainLayout>
+          <Notifications />
+        </MainLayout>
+      )
     }
   ])
   return routeElement

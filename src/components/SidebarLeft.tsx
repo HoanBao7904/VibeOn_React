@@ -1,14 +1,15 @@
+import { NavLink } from 'react-router-dom'
 import { getProfile } from '~/utils/auth'
 
 const NAV_ITEMS = [
-  { icon: 'home', label: 'Trang chủ' },
-  { icon: 'tag', label: 'Khám phá' },
-  { icon: 'notifications', label: 'Thông báo' },
-  { icon: 'mail', label: 'Tin nhắn' },
-  { icon: 'bookmark', label: 'Dấu trang' },
-  { icon: 'donut_large', label: 'Vibe Circle' },
-  { icon: 'person', label: 'Hồ sơ', active: true }, // Bạn có thể dùng NavLink để check active
-  { icon: 'pending', label: 'Thêm' }
+  { icon: 'home', label: 'Trang chủ', link: '/' },
+  { icon: 'tag', label: 'Khám phá', link: '/explore' },
+  { icon: 'notifications', label: 'Thông báo', link: '/notifications' },
+  { icon: 'mail', label: 'Tin nhắn', link: '/messages' },
+  { icon: 'history', label: 'Lịch sử', link: '/historys' },
+  { icon: 'donut_large', label: 'Vibe Circle', link: '/circle' },
+  { icon: 'person', label: 'Hồ sơ', link: '/me' },
+  { icon: 'pending', label: 'Thêm', link: '/more' }
 ]
 
 export default function SidebarLeft() {
@@ -27,18 +28,21 @@ export default function SidebarLeft() {
       <div className='flex flex-col gap-2 pt-3'>
         <nav className='flex flex-col gap-1'>
           {NAV_ITEMS.map((item) => (
-            <a
+            <NavLink
               key={item.label}
-              href='#'
-              className={`flex items-center gap-3 rounded-full p-3 transition-colors ${
-                item.active
-                  ? 'bg-[#252a30] font-bold text-[#dee3ea]'
-                  : 'text-[#bfc7d3] hover:bg-[#252a30] hover:text-[#dee3ea]'
-              }`}
+              to={item.link}
+              end={item.link === '/'}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-full p-3 transition-colors ${
+                  isActive
+                    ? 'bg-[#252a30] font-bold text-[#dee3ea]'
+                    : 'text-[#bfc7d3] hover:bg-[#252a30] hover:text-[#dee3ea]'
+                }`
+              }
             >
               <span className='material-symbols-outlined text-[26px]'>{item.icon}</span>
               <span className='hidden text-[17px] font-bold xl:inline'>{item.label}</span>
-            </a>
+            </NavLink>
           ))}
         </nav>
         <button className='mt-3 flex h-12 w-full items-center justify-center rounded-full bg-[#1d9bf0] font-bold text-[#003050] hover:bg-[#99cbff] active:scale-95'>

@@ -29,3 +29,16 @@ export interface Media {
   url: string
   type: MediaType
 }
+
+export const NotificationType = {
+  LIKE: 'LIKE', // Ai đó thích Tweet của bạn
+  BOOKMARK: 'BOOKMARK', // Ai đó đánh dấu Tweet của bạn
+  COMMENT: 'COMMENT', // Ai đó bình luận vào Tweet của bạn
+  RETWEET: 'RETWEET', // Ai đó Retweet bài của bạn
+  QUOTE_TWEET: 'QUOTE_TWEET', // Ai đó Quoted Tweet của bạn
+  FOLLOW: 'FOLLOW', // Ai đó bắt đầu follow bạn
+  MENTION: 'MENTION' // Ai đó nhắc đến bạn (@username) trong Tweet
+} as const
+
+// 👇 Bắt buộc phải có dòng này để tạo ra Type
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
