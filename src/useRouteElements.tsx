@@ -12,7 +12,8 @@ import ResetPassword from './pages/ResetPassword'
 import HomeFeeds from './pages/HomeFeeds'
 import HistoryPage from './pages/HistoryPage'
 import Notifications from './pages/Notifications'
-// import Bookmarks from './pages/Bookmarks'
+import RandomListAccounts from './pages/RandomListAcsounts'
+import SearchAdvanced from './pages/SearchAdvenced'
 
 export default function useRouteElements() {
   const routeElement = useRoutes([
@@ -73,6 +74,22 @@ export default function useRouteElements() {
       element: (
         <MainLayout>
           <Notifications />
+        </MainLayout>
+      )
+    },
+    {
+      path: '/suggestions',
+      element: (
+        <MainLayout>
+          <RandomListAccounts />
+        </MainLayout>
+      )
+    },
+    {
+      path: '/search',
+      element: (
+        <MainLayout>
+          <SearchAdvanced />
         </MainLayout>
       )
     }

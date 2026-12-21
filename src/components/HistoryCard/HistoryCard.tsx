@@ -1,20 +1,24 @@
 import Media from '~/components/Media'
 import { timeAgo } from '~/utils/time'
 import RichText from '../RichText/RichText'
-import type { itemLike } from '~/types/likes.type'
+import type { TweetItem } from '~/types/tweets.type' // Sửa đường dẫn tới nơi bạn khai báo TweetItem
 import { useState } from 'react'
 
+// Mở rộng thêm 2 field thời gian tương tác (tùy tab like hoặc bookmark trả về)
+export type HistoryTweetItem = TweetItem & {
+  liked_at?: string
+  bookmarked_at?: string
+}
+
 interface HistoryCardProps {
-  tweet: itemLike
+  tweet: HistoryTweetItem
   type: 'like' | 'bookmark'
 }
 
 export default function HistoryCard({ tweet, type }: HistoryCardProps) {
-  const tweetData = tweet.tweets || {}
-  const authorData = tweet.author || {}
+  const authorData = tweet.user || {}
   const actionTime = type === 'like' ? tweet.liked_at : tweet.bookmarked_at
 
-  // State quản lý việc mở rộng văn bản
   const [isExpanded, setIsExpanded] = useState(false)
 
   const isLike = type === 'like'
@@ -22,12 +26,11 @@ export default function HistoryCard({ tweet, type }: HistoryCardProps) {
   const icon = isLike ? 'favorite' : 'bookmark'
   const colorClass = isLike ? 'text-[#ff5693] bg-[#ff5693]/10' : 'text-[#1d9bf0] bg-[#1d9bf0]/10'
 
-  if (!tweetData.content) return null
+  if (!tweet.content && (!tweet.medias || tweet.medias.length === 0)) return null
 
-  const MAX_LENGTH = 300 // Giới hạn ký tự
-  const isLongContent = tweetData.content.length > MAX_LENGTH
-  const displayContent =
-    isLongContent && !isExpanded ? tweetData.content.slice(0, MAX_LENGTH) + '...' : tweetData.content
+  const MAX_LENGTH = 300
+  const isLongContent = tweet.content.length > MAX_LENGTH
+  const displayContent = isLongContent && !isExpanded ? tweet.content.slice(0, MAX_LENGTH) + '...' : tweet.content
 
   return (
     <article className='flex flex-col gap-3 border-b border-[#30353b]/50 bg-[#0f1419] p-4 transition-colors hover:bg-[#252a30]/30'>
@@ -38,7 +41,7 @@ export default function HistoryCard({ tweet, type }: HistoryCardProps) {
             {icon}
           </span>
           <span>
-            {actionText}: {timeAgo(actionTime || 'null')}
+            {actionText}: {timeAgo(actionTime || tweet.created_at)}
           </span>
         </div>
 
@@ -70,29 +73,28 @@ export default function HistoryCard({ tweet, type }: HistoryCardProps) {
             <span className='cursor-pointer text-[15px] font-bold text-white hover:underline'>{authorData.name}</span>
             <span className='truncate text-[13px] text-[#8899a6]'>@{authorData.username}</span>
             <span className='text-[12px] text-[#8899a6]'>•</span>
-            {/* Sửa tweets.created_at -> tweetData.created_at */}
-            <span className='text-[13px] text-[#8899a6]'>{timeAgo(tweetData.created_at)}</span>
+            <span className='text-[13px] text-[#8899a6]'>{timeAgo(tweet.created_at)}</span>
           </div>
 
           {/* Nội dung Text */}
-          <div className='mt-1'>
-            {/* Sửa tweets.content -> tweetData.content */}
-            <RichText content={displayContent} />
-            {isLongContent && (
-              <button
-                onClick={() => setIsExpanded(!isExpanded)}
-                className='mt-1 text-[14px] font-semibold text-[#1d9bf0] hover:underline'
-              >
-                {isExpanded ? 'Thu gọn' : 'Xem thêm'}
-              </button>
-            )}
-          </div>
+          {tweet.content && (
+            <div className='mt-1'>
+              <RichText content={displayContent} />
+              {isLongContent && (
+                <button
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  className='mt-1 text-[14px] font-semibold text-[#1d9bf0] hover:underline'
+                >
+                  {isExpanded ? 'Thu gọn' : 'Xem thêm'}
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Media (Ảnh/Video) */}
-
-          {tweetData.medias?.length > 0 && (
+          {tweet.medias?.length > 0 && (
             <div className='mt-3'>
-              <Media medias={tweetData.medias} />
+              <Media medias={tweet.medias} />
             </div>
           )}
 
@@ -101,11 +103,11 @@ export default function HistoryCard({ tweet, type }: HistoryCardProps) {
             <div className='flex items-center gap-6'>
               <button className='flex items-center gap-1 transition-colors hover:text-[#1d9bf0]'>
                 <span className='material-symbols-outlined text-[18px]'>chat_bubble</span>
-                <span className='text-[13px]'></span>
+                <span className='text-[13px]'>{tweet.CommentCount ?? 0}</span>
               </button>
               <button className='flex items-center gap-1 transition-colors hover:text-[#4adf9d]'>
                 <span className='material-symbols-outlined text-[18px]'>repeat</span>
-                <span className='text-[13px]'>0</span>
+                <span className='text-[13px]'>{tweet.retweetCount ?? 0}</span>
               </button>
               <button
                 className={`flex items-center gap-1 transition-colors ${isLike ? 'text-[#ff5693]' : 'hover:text-[#ff5693]'}`}
@@ -116,7 +118,7 @@ export default function HistoryCard({ tweet, type }: HistoryCardProps) {
                 >
                   favorite
                 </span>
-                <span className='text-[13px]'>{tweetData.like_count}</span>
+                <span className='text-[13px]'>{tweet.likes ?? 0}</span>
               </button>
               <button
                 className={`flex items-center gap-1 transition-colors ${!isLike ? 'text-[#1d9bf0]' : 'hover:text-[#1d9bf0]'}`}
@@ -127,13 +129,12 @@ export default function HistoryCard({ tweet, type }: HistoryCardProps) {
                 >
                   bookmark
                 </span>
-                <span className='text-[13px]'>{tweetData.bookmark_count}</span>
+                <span className='text-[13px]'>{tweet.bookmarks ?? 0}</span>
               </button>
             </div>
             <div className='flex items-center gap-1'>
               <span className='material-symbols-outlined text-[18px]'>bar_chart</span>
-              {/* Sửa tweets.user_views -> tweetData.user_views */}
-              <span className='text-[13px]'>{tweetData.user_views ?? 0}</span>
+              <span className='text-[13px]'>{tweet.user_views ?? 0}</span>
             </div>
           </div>
         </div>

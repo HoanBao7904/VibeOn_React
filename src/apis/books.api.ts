@@ -1,4 +1,4 @@
-import type { getHistoryLikes } from '~/types/likes.type'
+import type { GetTweetList } from '~/types/tweets.type'
 import { http } from '~/utils/http'
 
 export interface BookParams {
@@ -8,7 +8,7 @@ export interface BookParams {
 
 const apiBooks = {
   getHistoryBooks(params: BookParams) {
-    return http.get<getHistoryLikes>('/bookmarks/history', { params })
+    return http.get<GetTweetList>('/bookmarks/history', { params })
   }
 }
 

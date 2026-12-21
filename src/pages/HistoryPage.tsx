@@ -133,18 +133,17 @@ import InfiniteScroll from 'react-infinite-scroll-component'
 import apiBooks from '~/apis/books.api'
 import apiLikes from '~/apis/likes.api'
 import HistoryCard from '~/components/HistoryCard/HistoryCard'
+// hoặc dùng trực tiếp TweetCard nếu HistoryCard chỉ render tweet
+// import TweetCard from '~/components/TweetCard/TweetCard'
 
 const LIMIT = 10
 
 export default function HistoryPage() {
-  // Quản lý tab hiện tại
   const [activeTab, setActiveTab] = useState<'like' | 'bookmark'>('like')
 
-  // Gọi API dựa trên tab đang chọn
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } = useInfiniteQuery({
     queryKey: ['history', activeTab],
     queryFn: ({ pageParam }) => {
-      // Tùy vào tab mà gọi API tương ứng
       if (activeTab === 'like') {
         return apiLikes.getHistoryLikes({ page: pageParam, limit: LIMIT })
       }
@@ -152,21 +151,12 @@ export default function HistoryPage() {
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
-      // Bóc tách an toàn cho cả 2 trường hợp
-      const resultData = Array.isArray(lastPage.data.result)
-        ? lastPage.data // Nếu là mảng (Bookmark)
-        : lastPage.data.result // Nếu là object (Like)
-
-      const { page = 1, total_page = 1 } = resultData
+      const { page, total_page } = lastPage.data.result
       return page < total_page ? page + 1 : undefined
     },
     select: (data) => ({
-      tweets: data.pages.flatMap((page) => {
-        // Nếu là mảng (Bookmark), trả về chính nó. Nếu là object (Like), trả về page.data.result.tweets
-        const pageData = page.data.result
-        return Array.isArray(pageData) ? pageData : pageData.tweets || []
-      }),
-      total: data.pages[0]?.data.total ?? 0 // Lấy total từ trang đầu tiên
+      tweets: data.pages.flatMap((page) => page.data.result.tweets),
+      total: data.pages[0]?.data.result.total ?? 0
     })
   })
 
@@ -228,7 +218,6 @@ export default function HistoryPage() {
 
       {/* DANH SÁCH BÀI VIẾT */}
       <div className='flex flex-col'>
-        {/* Loading lần đầu */}
         {isLoading && (
           <div className='flex flex-col gap-4 p-4'>
             {[1, 2, 3].map((i) => (
@@ -243,7 +232,6 @@ export default function HistoryPage() {
           </div>
         )}
 
-        {/* Lỗi */}
         {isError && (
           <div className='flex flex-col items-center gap-3 p-8 text-[14px] text-[#bfc7d3]'>
             <span>Không tải được lịch sử.</span>
@@ -256,12 +244,10 @@ export default function HistoryPage() {
           </div>
         )}
 
-        {/* Trống */}
         {!isLoading && !isError && tweets.length === 0 && (
           <p className='p-8 text-center text-[14px] text-[#bfc7d3]'>Chưa có bài viết nào trong mục này.</p>
         )}
 
-        {/* Có dữ liệu -> InfiniteScroll */}
         {tweets.length > 0 && (
           <InfiniteScroll
             dataLength={tweets.length}
@@ -270,13 +256,8 @@ export default function HistoryPage() {
             loader={<div className='py-4 text-center text-[14px] text-[#1d9bf0]'>Đang tải thêm...</div>}
             endMessage={<p className='py-6 text-center text-[13px] text-[#bfc7d3]'>Đã hiển thị toàn bộ lịch sử.</p>}
           >
-            {/* {tweets.map((item) => (
-              // SỬ DỤNG COMPONENT HISTORY CARD CỦA BẠN
-              <HistoryCard key={item.tweets._id} tweet={item} type={activeTab} />
-            ))} */}
-            {tweets.map((item, index: number) => (
-              // Thêm ?. và fallback index để tránh lỗi crash nếu item hoặc item.tweets bị undefined
-              <HistoryCard key={item?.tweets?._id || index} tweet={item} type={activeTab} />
+            {tweets.map((tweet) => (
+              <HistoryCard key={tweet._id} tweet={tweet} type={activeTab} />
             ))}
           </InfiniteScroll>
         )}

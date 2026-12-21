@@ -30,6 +30,7 @@ export default function HomeFeeds() {
     placeholderData: keepPreviousData
   })
 
+  // const tweets = data?.data.result.tweets ?? []
   const tweets = data?.data.result.tweets ?? []
   console.log(tweets)
 

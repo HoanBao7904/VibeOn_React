@@ -40,5 +40,17 @@ export const NotificationType = {
   MENTION: 'MENTION' // Ai đó nhắc đến bạn (@username) trong Tweet
 } as const
 
-// 👇 Bắt buộc phải có dòng này để tạo ra Type
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
+
+export const MediaTypeParams = {
+  Image: 'image',
+  Video: 'video'
+}
+
+export type MediaTypeParams = (typeof MediaTypeParams)[keyof typeof MediaTypeParams]
+
+export const PeopleFollowParam = {
+  Everyone: 'false', // 0
+  following: 'true' // 1
+}
+export type PeopleFollowParam = (typeof PeopleFollowParam)[keyof typeof PeopleFollowParam]

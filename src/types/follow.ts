@@ -18,4 +18,21 @@ export interface responseFollow {
   message: string
 }
 
+export interface RandomAcount {
+  _id: string
+  name: string
+  email: string
+  date_of_birth: string
+  created_at: string
+  updated_at: string
+  verify: number
+  twitter_circle: never[]
+  bio: string
+  location: string
+  website: string
+  username: string
+  avatar: string
+  cover_photo: string
+}
+
 export type FollowResponse = SuccessReponseApi<Follow[]>

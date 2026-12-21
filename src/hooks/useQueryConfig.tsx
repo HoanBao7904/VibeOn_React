@@ -12,15 +12,10 @@ export default function useQueryConfig() {
     {
       //thz omitby ai undefined thì nó ko lấy
       page: queryPrams.page || '1',
-      limit: queryPrams.limit || '10' //hiển thị số items
-      // sort_by: queryPrams.sort_by,
-      // name: queryPrams.name,
-      // exclude: queryPrams.exclude,
-      // price_max: queryPrams.price_max,
-      // price_min: queryPrams.price_min,
-      // rating_filter: queryPrams.rating_filter,
-      // order: queryPrams.order,
-      // category: queryPrams.category
+      limit: queryPrams.limit || '10', //hiển thị số items
+      content: queryPrams.content,
+      media_type: queryPrams.media_type,
+      people_follow: queryPrams.people_follow
     },
     isUndefined
   )

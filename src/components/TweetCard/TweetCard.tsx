@@ -6,26 +6,26 @@ import RichText from '../RichText/RichText'
 type Tweet = GetNewFeeds['result']['tweets'][number]
 
 export default function TweetCard({ tweet }: { tweet: Tweet }) {
-  const user = tweet.author
+  const user = tweet.user
 
   if (!user) return null
 
   const actions = [
     {
       icon: 'chat_bubble',
-      count: tweet.comment_count ?? 0,
+      count: tweet.CommentCount ?? 0,
       tone: 'hover:text-[#1d9bf0]',
       ring: 'group-hover:bg-[#1d9bf0]/10'
     },
     {
       icon: 'favorite',
-      count: tweet.like_count ?? 0,
+      count: tweet.likes ?? 0,
       tone: 'hover:text-[#ff5693]',
       ring: 'group-hover:bg-[#ff5693]/10'
     },
     {
       icon: 'bookmark',
-      count: tweet.bookmark_count ?? 0,
+      count: tweet.bookmarks ?? 0,
       tone: 'hover:text-[#1d9bf0]',
       ring: 'group-hover:bg-[#1d9bf0]/10'
     }

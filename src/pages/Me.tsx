@@ -5,11 +5,14 @@ import authApi from '~/apis/auth.api'
 import FollowModal from '~/components/FollowModal/FollowModal'
 import ProfileAvatarUpload from '~/components/ProfileAvatarUpload/ProfileAvatarUpload'
 import ProfileCoverUpload from '~/components/ProfileCoverUpload/ProfileCoverUpload'
+import TweetList from '~/components/RepostsTab/TweetList'
 
-const TABS = ['Vibes', 'Câu trả lời', 'Nổi bật', 'Vibe Circle', 'Phương tiện', 'Lượt thích']
+const TABS = ['Bài Đăng', 'Bài Đăng Lại']
 
 export default function Me() {
   const [modalType, setModalType] = useState<'follower' | 'following' | null>(null)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [activeTab, setActiveTab] = useState(0)
   const { data } = useQuery({
     queryKey: ['users/me'],
     queryFn: authApi.getMeApi
@@ -153,7 +156,7 @@ export default function Me() {
         </div>
 
         {/* Vibe Circle */}
-        <div className='mt-3 flex items-center justify-between rounded-2xl bg-[#252a30]/60 p-3'>
+        {/* <div className='mt-3 flex items-center justify-between rounded-2xl bg-[#252a30]/60 p-3'>
           <div className='flex items-center gap-2'>
             <div className='flex h-9 w-9 items-center justify-center rounded-full bg-[#01ba7c]/20 text-[#4adf9d]'>
               <span className='material-symbols-outlined text-[20px]'>donut_large</span>
@@ -171,7 +174,7 @@ export default function Me() {
           <button className='shrink-0 rounded-full bg-[#30353b] px-3 py-1 text-xs font-medium transition-colors hover:bg-[#353a3f]'>
             Tạo Circle
           </button>
-        </div>
+        </div> */}
 
         <div className='mt-3 flex items-center gap-6'>
           <a href='#' className='flex items-center gap-1 hover:underline'>
@@ -202,8 +205,11 @@ export default function Me() {
         ))}
       </div>
 
+      {/* Nội dung tab */}
+      <TweetList type={activeTab === 0 ? 'post' : 'repost'} />
+
       {/* Trạng thái trống */}
-      <div className='flex flex-col items-center px-6 py-14 text-center'>
+      {/* <div className='flex flex-col items-center px-6 py-14 text-center'>
         <div className='relative mb-4 flex h-28 w-28 items-center justify-center'>
           <div className='absolute inset-0 rounded-full bg-gradient-to-tr from-[#1d9bf0]/20 to-[#4adf9d]/10 blur-xl' />
           <div className='relative flex h-24 w-24 items-center justify-center rounded-3xl bg-[#1b2025] shadow-lg'>
@@ -214,11 +220,7 @@ export default function Me() {
         <p className='mb-6 max-w-[420px] text-[15px] text-[#bfc7d3]'>
           Hồ sơ của bạn đã sẵn sàng. Hãy chia sẻ suy nghĩ, giai điệu hoặc xu hướng đầu tiên đến cộng đồng.
         </p>
-        <button className='flex h-12 items-center gap-1 rounded-full bg-[#1d9bf0] px-8 font-bold text-[#003050] shadow-md transition-transform hover:bg-[#99cbff] active:scale-95'>
-          <span className='material-symbols-outlined text-[20px]'>edit</span>
-          <span>Đăng Vibe đầu tiên</span>
-        </button>
-      </div>
+      </div> */}
 
       {/* Modal chỉnh sửa hồ sơ */}
       {openEdit && (

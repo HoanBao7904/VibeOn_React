@@ -3,11 +3,15 @@ import { getProfile } from '~/utils/auth'
 
 const NAV_ITEMS = [
   { icon: 'home', label: 'Trang chủ', link: '/' },
-  { icon: 'tag', label: 'Khám phá', link: '/explore' },
+  { icon: 'tag', label: 'Khám phá', link: '/search' },
   { icon: 'notifications', label: 'Thông báo', link: '/notifications' },
   { icon: 'mail', label: 'Tin nhắn', link: '/messages' },
   { icon: 'history', label: 'Lịch sử', link: '/historys' },
-  { icon: 'donut_large', label: 'Vibe Circle', link: '/circle' },
+  {
+    icon: 'person_add',
+    label: 'Gợi ý theo dõi',
+    link: '/suggestions'
+  },
   { icon: 'person', label: 'Hồ sơ', link: '/me' },
   { icon: 'pending', label: 'Thêm', link: '/more' }
 ]

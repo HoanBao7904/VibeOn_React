@@ -1,4 +1,5 @@
-import type { FollowResponse, responseFollow } from '~/types/follow'
+import type { FollowResponse, RandomAcount, responseFollow } from '~/types/follow'
+import type { SuccessReponseApi } from '~/types/utils.type'
 
 import { http } from '~/utils/http'
 
@@ -22,6 +23,9 @@ const followApi = {
   },
   deleteFollower(body: { followed_user_id: string }) {
     return http.delete<responseFollow>('users/follower', { data: body })
+  },
+  getRandomListAcount() {
+    return http.get<SuccessReponseApi<RandomAcount[]>>('users/connect/users')
   }
 }
 

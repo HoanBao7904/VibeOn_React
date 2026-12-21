@@ -67,6 +67,41 @@ export interface Tweet {
   total_page: number
 }
 
+// export interface TweetItem {
+//   _id: string
+//   user_id: string
+//   type: number
+//   audience: number
+//   content: string
+//   parent_id: string | null
+
+//   hashtags: string[]
+//   mentions: string[]
+
+//   medias: {
+//     url: string
+//     type: number
+//   }[]
+
+//   guest_views: number
+//   user_views: number
+
+//   created_at: string
+//   updated_at: string
+
+//   like_count: number
+//   bookmark_count: number
+//   comment_count: number
+
+//   trending_score?: number
+
+//   author: {
+//     _id: string
+//     name: string
+//     username: string
+//     avatar: string
+//   }
+// }
 export interface TweetItem {
   _id: string
   user_id: string
@@ -74,33 +109,32 @@ export interface TweetItem {
   audience: number
   content: string
   parent_id: string | null
-
-  hashtags: string[]
-  mentions: string[]
-
-  medias: {
-    url: string
-    type: number
-  }[]
-
+  hashtags: { _id: string; name: string; created_at: string }[]
+  mentions: { _id: string; name: string; username: string; email: string }[]
+  medias: { url: string; type: number }[]
   guest_views: number
   user_views: number
-
   created_at: string
   updated_at: string
-
-  like_count: number
-  bookmark_count: number
-  comment_count: number
-
-  trending_score: number
-
-  author: {
+  user: {
     _id: string
     name: string
+    created_at?: string
+    updated_at?: string
+    verify?: number
+    date_of_birth?: string
+    bio: string
+    location: string
+    website: string
     username: string
     avatar: string
+    cover_photo: string
   }
+  bookmarks: number
+  likes: number
+  retweetCount: number
+  CommentCount: number
+  QuoteCount: number
 }
 export interface FeedResult {
   tweets: TweetItem[]
@@ -111,3 +145,5 @@ export interface FeedResult {
 }
 
 export type GetNewFeeds = SuccessReponseApi<FeedResult>
+export type GetTweetList = GetNewFeeds
+export type getHistoryPost = GetNewFeeds
