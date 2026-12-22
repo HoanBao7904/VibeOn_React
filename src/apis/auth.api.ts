@@ -28,6 +28,9 @@ const authApi = {
   },
   refreshToken(body: { refresh_Token: string }) {
     return http.post<RegisterAndLoginResponse>('/users/refresh-token', body)
+  },
+  logoutAccount(body: { refresh_token: string }) {
+    return http.post<{ message: string }>('/users/logout', body)
   }
 }
 

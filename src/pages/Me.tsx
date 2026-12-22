@@ -5,7 +5,7 @@ import authApi from '~/apis/auth.api'
 import FollowModal from '~/components/FollowModal/FollowModal'
 import ProfileAvatarUpload from '~/components/ProfileAvatarUpload/ProfileAvatarUpload'
 import ProfileCoverUpload from '~/components/ProfileCoverUpload/ProfileCoverUpload'
-import TweetList from '~/components/RepostsTab/TweetList'
+import TweetList from '~/components/TweetList'
 
 const TABS = ['Bài Đăng', 'Bài Đăng Lại']
 
@@ -42,14 +42,14 @@ export default function Me() {
     : ''
 
   const [openEdit, setOpenEdit] = useState(false)
-  const [copied, setCopied] = useState(false)
+  // const [copied, setCopied] = useState(false)
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(`@${username}`).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    })
-  }
+  // const handleCopy = () => {
+  //   navigator.clipboard.writeText(`@${username}`).then(() => {
+  //     setCopied(true)
+  //     setTimeout(() => setCopied(false), 1800)
+  //   })
+  // }
 
   return (
     <>
@@ -90,11 +90,18 @@ export default function Me() {
 
         <div className='flex flex-col gap-0.5'>
           <div className='flex flex-col gap-1'>
-            <div className='flex flex-wrap items-center gap-1'>
-              <h1 className='text-2xl font-bold tracking-tight'>{name}</h1>
-              <div className='inline-flex items-center gap-1 rounded-full bg-[#252a30] px-1 py-0.5 text-xs text-[#89919d]'>
-                <span className='material-symbols-outlined text-[14px]'>verified_user</span>
-                <span>Chưa xác minh</span>
+            <div className='flex flex-wrap items-center gap-2'>
+              <h1 className='text-2xl font-bold tracking-tight text-white'>{name}</h1>
+
+              <div
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                  dataMe?.verify ? 'bg-[#4adf9d]/15 text-[#4adf9d]' : 'bg-[#252a30] text-[#89919d]'
+                }`}
+              >
+                <span className='material-symbols-outlined text-[14px]'>
+                  {dataMe?.verify ? 'verified' : 'verified_user'}
+                </span>
+                <span>{dataMe?.verify ? 'Đã xác minh' : 'Chưa xác minh'}</span>
               </div>
             </div>
 
@@ -110,7 +117,7 @@ export default function Me() {
               </button>
             </div>
           </div>
-          <div className='flex flex-wrap items-center gap-1'>
+          {/* <div className='flex flex-wrap items-center gap-1'>
             <span className='font-mono text-[15px] text-[#bfc7d3]'>@{username}</span>
             <button
               onClick={handleCopy}
@@ -121,21 +128,7 @@ export default function Me() {
                 {copied ? 'check' : 'content_copy'}
               </span>
             </button>
-          </div>
-        </div>
-
-        <div className='mt-3'>
-          <button
-            onClick={() => setOpenEdit(true)}
-            className='group flex w-full items-center justify-between rounded-2xl bg-[#171c21]/70 p-2 text-left transition-colors hover:bg-[#171c21]'
-          >
-            <span className='text-[15px] italic text-[#89919d] group-hover:text-[#bfc7d3]'>
-              + Thêm tiểu sử giới thiệu bản thân đến cộng đồng VibeOn...
-            </span>
-            <span className='material-symbols-outlined text-[18px] text-[#89919d] group-hover:text-[#99cbff]'>
-              edit_note
-            </span>
-          </button>
+          </div> */}
         </div>
 
         <div className='mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-[13px] text-[#bfc7d3] sm:grid-cols-2'>
@@ -145,36 +138,37 @@ export default function Me() {
               <span>Sinh ngày {birthday}</span>
             </div>
           )}
-          <div className='flex items-center gap-1'>
-            <span className='material-symbols-outlined text-[18px] text-[#89919d]'>location_on</span>
-            <button className='text-left text-[#99cbff] hover:underline'>Thêm vị trí</button>
-          </div>
-          <div className='flex items-center gap-1'>
-            <span className='material-symbols-outlined text-[18px] text-[#89919d]'>link</span>
-            <button className='text-left text-[#99cbff] hover:underline'>Thêm liên kết trang web</button>
-          </div>
-        </div>
+          {dataMe?.location ? (
+            <div className='flex items-center gap-1'>
+              <span className='material-symbols-outlined text-[18px] text-[#89919d]'>location_on</span>
+              <button className='text-left text-[#99cbff] hover:underline'>{dataMe?.location}</button>
+            </div>
+          ) : (
+            <div className='flex items-center gap-1'>
+              <span className='material-symbols-outlined text-[18px] text-[#89919d]'>location_on</span>
+              <button className='text-left text-[#99cbff] hover:underline'>Thêm vị trí</button>
+            </div>
+          )}
 
-        {/* Vibe Circle */}
-        {/* <div className='mt-3 flex items-center justify-between rounded-2xl bg-[#252a30]/60 p-3'>
-          <div className='flex items-center gap-2'>
-            <div className='flex h-9 w-9 items-center justify-center rounded-full bg-[#01ba7c]/20 text-[#4adf9d]'>
-              <span className='material-symbols-outlined text-[20px]'>donut_large</span>
+          {dataMe?.website ? (
+            <div className='flex items-center gap-1'>
+              <span className='material-symbols-outlined text-[18px] text-[#89919d]'>link</span>
+              <a
+                href={dataMe.website}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='text-left text-[#99cbff] hover:underline'
+              >
+                {dataMe.website}
+              </a>
             </div>
-            <div className='flex flex-col'>
-              <div className='flex items-center gap-1'>
-                <span className='text-sm font-semibold'>Vibe Circle</span>
-                <span className='rounded-full bg-[#30353b] px-1 text-[10px] text-[#89919d]'>0 thành viên</span>
-              </div>
-              <span className='text-[13px] text-[#bfc7d3]'>
-                Chỉ những người trong Circle mới xem được các vibe độc quyền.
-              </span>
+          ) : (
+            <div className='flex items-center gap-1'>
+              <span className='material-symbols-outlined text-[18px] text-[#89919d]'>link</span>
+              <button className='text-left text-[#99cbff] hover:underline'>Thêm liên kết trang web</button>
             </div>
-          </div>
-          <button className='shrink-0 rounded-full bg-[#30353b] px-3 py-1 text-xs font-medium transition-colors hover:bg-[#353a3f]'>
-            Tạo Circle
-          </button>
-        </div> */}
+          )}
+        </div>
 
         <div className='mt-3 flex items-center gap-6'>
           <a href='#' className='flex items-center gap-1 hover:underline'>

@@ -32,6 +32,7 @@ export const getProfile = () => {
 
 export const clearStorage = () => {
   localStorage.removeItem('access_token')
+  localStorage.removeItem('refresh_token')
   localStorage.removeItem('profile')
   const event = new Event('ClearStorage') //tạo một sự kiện mới có tên là 'ClearStorage'
   localStorageEventTarget.dispatchEvent(event)

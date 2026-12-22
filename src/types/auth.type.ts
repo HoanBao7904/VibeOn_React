@@ -40,6 +40,7 @@ export type getMeResponse = SuccessReponseApi<{
   email: string
   date_of_birth: string
   username: string
+  verify?: number
   bio?: string
   location?: string
   website?: string

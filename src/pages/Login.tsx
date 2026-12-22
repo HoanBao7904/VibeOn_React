@@ -1,11 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useMutation } from '@tanstack/react-query'
+import { useContext } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import authApi from '~/apis/auth.api'
 import Button from '~/components/Button'
 import Input from '~/components/Input'
+import { AppContext } from '~/contexts/app.contexts'
 import logoImg from '~/imgs/a.png'
 import { registerRules } from '~/rules/auth.rule'
 import type { errorResponse } from '~/types/auth.type'
@@ -19,6 +21,7 @@ interface FormData {
   email: string
   password: string
 }
+
 export default function Login() {
   const {
     register,
@@ -28,6 +31,8 @@ export default function Login() {
   } = useForm<FormData>({
     resolver: yupResolver(loginSchema)
   })
+
+  const { setIsAuthenticated, setProfile: setProfileContext } = useContext(AppContext)
 
   const loginMutation = useMutation({
     mutationFn: (body: FormData) => authApi.loginApi(body)
@@ -39,8 +44,20 @@ export default function Login() {
     loginMutation.mutate(data, {
       onSuccess: async () => {
         const res = await authApi.getMeApi()
-        const { _id, date_of_birth, email, name, username } = res.data.result
+        // ✅ Check undefined trước khi destructure để hết lỗi TS
+        const user = res.data.result
+        if (!user) {
+          toast.error('Không lấy được thông tin người dùng')
+          return
+        }
+
+        const { _id, date_of_birth, email, name, username } = user
+
         setProfile({ _id, date_of_birth, email, name, username })
+
+        setProfileContext({ _id, date_of_birth, email, name, username })
+        setIsAuthenticated(true)
+
         navigate('/')
         toast.success('Đăng nhập thành công !')
       },
@@ -51,13 +68,12 @@ export default function Login() {
             setError('email', { message: formErrors.email.msg })
           }
           if (formErrors?.password) {
-            setError('password', { message: formErrors.email.msg })
+            setError('password', { message: formErrors.password.msg }) // ← sửa email.msg thành password.msg
           }
         }
       }
     })
   })
-
   return (
     <div className='bg-background text-gray-200 font-sans flex min-h-screen flex-col items-center justify-center p-4'>
       <main className='w-full max-w-md mx-auto'>

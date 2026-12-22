@@ -1,9 +1,9 @@
 import Media from '~/components/Media'
-import type { GetNewFeeds } from '~/types/tweets.type'
+import type { TweetItem } from '~/types/tweets.type'
 import { timeAgo } from '~/utils/time'
 import RichText from '../RichText/RichText'
 
-type Tweet = GetNewFeeds['result']['tweets'][number]
+type Tweet = TweetItem
 
 export default function TweetCard({ tweet }: { tweet: Tweet }) {
   const user = tweet.user
