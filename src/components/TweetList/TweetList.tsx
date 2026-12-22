@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import InfiniteScroll from 'react-infinite-scroll-component'
 import tweetsApi from '~/apis/tweets.api'
+import Media from '../Media'
 
 interface Props {
   type: 'post' | 'repost'
@@ -117,10 +118,8 @@ export default function TweetList({ type }: Props) {
                 </p>
 
                 {tweet.medias?.length > 0 && (
-                  <div className='mt-3 overflow-hidden rounded-2xl border border-[#3f4851]/60 bg-[#1b2025]'>
-                    {tweet.medias.map((media, idx) => (
-                      <img key={idx} className='max-h-[380px] w-full object-cover' src={media.url} alt='' />
-                    ))}
+                  <div className='mt-3'>
+                    <Media medias={tweet.medias} />
                   </div>
                 )}
 

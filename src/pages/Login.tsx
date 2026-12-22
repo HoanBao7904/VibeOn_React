@@ -46,16 +46,17 @@ export default function Login() {
         const res = await authApi.getMeApi()
         // ✅ Check undefined trước khi destructure để hết lỗi TS
         const user = res.data.result
+        console.log(user)
         if (!user) {
           toast.error('Không lấy được thông tin người dùng')
           return
         }
 
-        const { _id, date_of_birth, email, name, username } = user
+        const { _id, date_of_birth, email, name, username, avatar } = user
 
-        setProfile({ _id, date_of_birth, email, name, username })
+        setProfile({ _id, date_of_birth, email, name, username, avatar })
 
-        setProfileContext({ _id, date_of_birth, email, name, username })
+        setProfileContext({ _id, date_of_birth, email, name, username, avatar })
         setIsAuthenticated(true)
 
         navigate('/')

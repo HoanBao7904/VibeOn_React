@@ -117,18 +117,6 @@ export default function Me() {
               </button>
             </div>
           </div>
-          {/* <div className='flex flex-wrap items-center gap-1'>
-            <span className='font-mono text-[15px] text-[#bfc7d3]'>@{username}</span>
-            <button
-              onClick={handleCopy}
-              title='Sao chép tên người dùng'
-              className='flex items-center rounded p-1 text-[#89919d] transition-colors hover:text-[#99cbff]'
-            >
-              <span className={`material-symbols-outlined text-[15px] ${copied ? 'text-[#4adf9d]' : ''}`}>
-                {copied ? 'check' : 'content_copy'}
-              </span>
-            </button>
-          </div> */}
         </div>
 
         <div className='mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-[13px] text-[#bfc7d3] sm:grid-cols-2'>
@@ -169,17 +157,6 @@ export default function Me() {
             </div>
           )}
         </div>
-
-        <div className='mt-3 flex items-center gap-6'>
-          <a href='#' className='flex items-center gap-1 hover:underline'>
-            <span className='font-bold'>0</span>
-            <span className='text-[#bfc7d3]'>Đang theo dõi</span>
-          </a>
-          <a href='#' className='flex items-center gap-1 hover:underline'>
-            <span className='font-bold'>0</span>
-            <span className='text-[#bfc7d3]'>Người theo dõi</span>
-          </a>
-        </div>
       </div>
 
       {/* Tabs */}
@@ -201,20 +178,6 @@ export default function Me() {
 
       {/* Nội dung tab */}
       <TweetList type={activeTab === 0 ? 'post' : 'repost'} />
-
-      {/* Trạng thái trống */}
-      {/* <div className='flex flex-col items-center px-6 py-14 text-center'>
-        <div className='relative mb-4 flex h-28 w-28 items-center justify-center'>
-          <div className='absolute inset-0 rounded-full bg-gradient-to-tr from-[#1d9bf0]/20 to-[#4adf9d]/10 blur-xl' />
-          <div className='relative flex h-24 w-24 items-center justify-center rounded-3xl bg-[#1b2025] shadow-lg'>
-            <span className='material-symbols-outlined text-[56px] text-[#99cbff]'>rocket_launch</span>
-          </div>
-        </div>
-        <h2 className='mb-1 text-xl font-bold'>Chào mừng bạn đến với VibeOn, {name}!</h2>
-        <p className='mb-6 max-w-[420px] text-[15px] text-[#bfc7d3]'>
-          Hồ sơ của bạn đã sẵn sàng. Hãy chia sẻ suy nghĩ, giai điệu hoặc xu hướng đầu tiên đến cộng đồng.
-        </p>
-      </div> */}
 
       {/* Modal chỉnh sửa hồ sơ */}
       {openEdit && (

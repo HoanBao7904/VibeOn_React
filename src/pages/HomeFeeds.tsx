@@ -1,8 +1,11 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import InfiniteScroll from 'react-infinite-scroll-component'
 import tweetsApi from '~/apis/tweets.api'
 import useQueryConfig from '~/hooks/useQueryConfig'
 import CreateTweet from './CreateTweet'
 import TweetCard from '~/components/TweetCard/TweetCard'
+import { useContext } from 'react'
+import { AppContext } from '~/contexts/app.contexts'
 
 function FeedSkeleton() {
   return (
@@ -23,16 +26,29 @@ function FeedSkeleton() {
 
 export default function HomeFeeds() {
   const queryConfig = useQueryConfig()
-  const { data, isLoading, isError, isFetching, refetch } = useQuery({
-    queryKey: ['tweets/newsfeed', queryConfig],
-    queryFn: () => tweetsApi.getNewFeeds(queryConfig),
-    staleTime: 3000 * 60,
-    placeholderData: keepPreviousData
-  })
+  const limit = Number(queryConfig.limit) || 10
+  const { profile } = useContext(AppContext)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { data, isLoading, isError, isFetching, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ['tweets/newsfeed', profile?._id, queryConfig],
+      queryFn: ({ pageParam = 1 }) =>
+        tweetsApi.getNewFeeds({
+          ...queryConfig,
+          page: String(pageParam),
+          limit: String(limit)
+        }),
+      initialPageParam: 1,
+      getNextPageParam: (lastPage) => {
+        const result = lastPage.data?.result
+        if (!result) return undefined
+        const { page, total_page } = result
+        return page < total_page ? page + 1 : undefined
+      },
+      staleTime: 1000 * 60 * 3
+    })
 
-  // const tweets = data?.data.result.tweets ?? []
-  const tweets = data?.data.result.tweets ?? []
-  console.log(tweets)
+  const tweets = data?.pages.flatMap((p) => p.data.result?.tweets ?? []) ?? []
 
   return (
     <main className='mx-auto min-h-screen w-full max-w-[600px] border-x border-[#30353b]/50 bg-[#0f1419] font-sans text-[#dee3ea]'>
@@ -90,7 +106,23 @@ export default function HomeFeeds() {
         <p className='p-8 text-center text-[#bfc7d3]'>Chưa có bài viết nào. Hãy đăng Vibe đầu tiên!</p>
       )}
 
-      {tweets && tweets.map((tweet) => <TweetCard key={tweet._id} tweet={tweet} />)}
+      {tweets.length > 0 && (
+        <InfiniteScroll
+          dataLength={tweets.length}
+          next={() => fetchNextPage()}
+          hasMore={!!hasNextPage}
+          loader={
+            <div className='flex justify-center py-4 text-[#bfc7d3]'>
+              <span className='material-symbols-outlined animate-spin text-[24px]'>progress_activity</span>
+            </div>
+          }
+          endMessage={<p className='py-6 text-center text-[13px] text-[#89919d]'>Bạn đã xem hết bài viết</p>}
+        >
+          {tweets.map((tweet) => (
+            <TweetCard key={tweet._id} tweet={tweet} />
+          ))}
+        </InfiniteScroll>
+      )}
     </main>
   )
 }

@@ -1,15 +1,34 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate, createSearchParams } from 'react-router-dom'
-
-const TRENDS = [
-  { meta: 'Công nghệ · Xu hướng', tag: '#TechTrends', count: '24.8K Vibers' },
-  { meta: 'Trí tuệ nhân tạo · Thịnh hành', tag: '#AI', count: '112.4K Vibers' },
-  { meta: 'Mạng xã hội · VibeOn', tag: '#VibeOn', count: '68.1K Vibers' }
-]
+import { useNavigate, createSearchParams, Link } from 'react-router-dom'
+import { toast } from 'react-toastify'
+import followApi from '~/apis/follow.api'
 
 export default function SidebarRight() {
   const navigate = useNavigate()
   const [searchValue, setSearchValue] = useState('')
+
+  const queryClient = useQueryClient()
+
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ['randomAccounts'],
+    queryFn: () => followApi.getRandomListAcount(),
+    staleTime: 5 * 60 * 1000 // Cache 5 phút
+  })
+
+  const suggestedUsers = data?.data.result
+  const top5 = suggestedUsers ? suggestedUsers.slice(0, 5) : []
+
+  const followMutation = useMutation({
+    mutationFn: (body: { followed_user_id: string }) => followApi.postFollow(body),
+    onSuccess: () => {
+      toast.success('Follow thành công!')
+      queryClient.invalidateQueries({ queryKey: ['randomAccounts'] })
+    },
+    onError: () => {
+      toast.error('Follow thất bại')
+    }
+  })
 
   // Hàm xử lý khi submit ô tìm kiếm
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -20,20 +39,6 @@ export default function SidebarRight() {
       pathname: '/search',
       search: createSearchParams({
         content: searchValue.trim(),
-        page: '1',
-        limit: '10'
-      }).toString()
-    })
-  }
-
-  // Hàm xử lý khi bấm vào một Hashtag
-  const handleTrendClick = (tag: string) => {
-    // Xóa ký tự '#' ở đầu tag trước khi tìm kiếm
-    const keyword = tag.replace('#', '')
-    navigate({
-      pathname: '/search',
-      search: createSearchParams({
-        content: keyword,
         page: '1',
         limit: '10'
       }).toString()
@@ -68,23 +73,88 @@ export default function SidebarRight() {
           </button>
         </div>
 
-        {/* Trends */}
+        {/* gợi ý 5 người theo dõi */}
         <div className='flex flex-col gap-3 rounded-2xl bg-[#1b2025] p-4'>
-          <span className='text-[17px] font-bold'>Xu hướng cho bạn</span>
-          {TRENDS.map((t) => (
-            <div
-              key={t.tag}
-              onClick={() => handleTrendClick(t.tag)} // 👈 Thêm sự kiện click
-              className='-mx-1 flex cursor-pointer items-center justify-between rounded-xl p-1 transition-colors hover:bg-[#252a30]'
-            >
-              <div className='flex flex-col'>
-                <span className='text-xs text-[#89919d]'>{t.meta}</span>
-                <span className='text-sm font-semibold'>{t.tag}</span>
-                <span className='text-[13px] text-[#89919d]'>{t.count}</span>
-              </div>
-              <span className='material-symbols-outlined text-[#89919d]'>more_horiz</span>
+          <div className='flex items-center justify-between'>
+            <span className='text-[17px] font-bold'>Gợi ý theo dõi</span>
+            {isFetching && (
+              <span className='material-symbols-outlined animate-spin text-sm text-[#89919d]'>progress_activity</span>
+            )}
+          </div>
+
+          {/* Loading skeleton */}
+          {isLoading ? (
+            <div className='flex flex-col gap-3'>
+              {[1, 2, 3].map((i) => (
+                <div key={i} className='flex animate-pulse items-center justify-between gap-2'>
+                  <div className='flex items-center gap-2'>
+                    <div className='h-9 w-9 rounded-full bg-[#252a30]' />
+                    <div className='flex flex-col gap-1'>
+                      <div className='h-3 w-24 rounded bg-[#252a30]' />
+                      <div className='h-2.5 w-16 rounded bg-[#252a30]' />
+                    </div>
+                  </div>
+                  <div className='h-7 w-16 rounded-full bg-[#252a30]' />
+                </div>
+              ))}
             </div>
-          ))}
+          ) : top5.length === 0 ? (
+            <p className='text-[13px] text-[#89919d]'>Chưa có gợi ý nào.</p>
+          ) : (
+            <div className='flex flex-col gap-3'>
+              {top5.map((user) => {
+                const isFollowingThis =
+                  followMutation.isPending && followMutation.variables?.followed_user_id === user._id
+
+                return (
+                  <div key={user._id} className='flex items-center justify-between gap-2'>
+                    <Link to={`/${user.username}`} className='flex min-w-0 items-center gap-2'>
+                      {user.avatar ? (
+                        <img src={user.avatar} alt={user.name} className='h-9 w-9 shrink-0 rounded-full object-cover' />
+                      ) : (
+                        <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1d9bf0]/20 text-sm font-bold text-[#1d9bf0]'>
+                          {user.name?.charAt(0).toUpperCase() || '?'}
+                        </div>
+                      )}
+                      <div className='min-w-0'>
+                        <p className='truncate text-sm font-semibold'>{user.name}</p>
+                        <p className='truncate text-xs text-[#89919d]'>@{user.username}</p>
+                      </div>
+                    </Link>
+
+                    <button
+                      type='button'
+                      disabled={isFollowingThis}
+                      onClick={() => followMutation.mutate({ followed_user_id: user._id })}
+                      className='shrink-0 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black transition hover:bg-gray-200 disabled:opacity-60'
+                    >
+                      {isFollowingThis ? 'Đang theo dõi...' : 'Theo dõi'}
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {/* Xem thêm -> sang trang gợi ý (side left) */}
+          <Link to='/suggestions' className='mt-1 text-sm text-[#1d9bf0] hover:underline'>
+            Xem thêm
+          </Link>
+        </div>
+
+        {/* Footer nhỏ (tùy chọn, giúp UI chuyên nghiệp hơn) */}
+        <div className='flex flex-wrap gap-x-2 gap-y-1 px-2 text-xs text-[#71767b]'>
+          <a href='#' className='hover:underline'>
+            Điều khoản
+          </a>
+          <span>·</span>
+          <a href='#' className='hover:underline'>
+            Quyền riêng tư
+          </a>
+          <span>·</span>
+          <a href='#' className='hover:underline'>
+            Cookie
+          </a>
         </div>
       </div>
     </aside>

@@ -29,21 +29,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(init.isAuthenticated)
   const [profile, setProfile] = useState<User | null>(init.profile)
   const navigate = useNavigate()
-  // const logout = async () => {
-  //   const refetchToken = getRefreshToken()
-  //   try {
-  //     if (refetchToken) {
-  //       await authApi.logoutAccount({ refresh_Token })
-  //     }
-  //   } catch (error) {
-  //     console.error('Lỗi khi gọi API logout:', error)
-  //   } finally {
-  //     setIsAuthenticated(false)
-  //     setProfile(null)
-  //     clearStorage()
-  //     navigate('/login')
-  //   }
-  // }
+
   useEffect(() => {
     const handleClearStorage = () => {
       setIsAuthenticated(false)

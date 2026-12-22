@@ -1,17 +1,30 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import followApi from '~/apis/follow.api'
 import { Link } from 'react-router-dom'
+import { toast } from 'react-toastify'
 
 export default function RandomListAccounts() {
   const [searchQuery, setSearchQuery] = useState('')
   const [dismissedIds, setDismissedIds] = useState<string[]>([])
 
+  const queryClient = useQueryClient()
   // Gọi API lấy danh sách user gợi ý
   const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ['randomAccounts'],
     queryFn: () => followApi.getRandomListAcount(),
     staleTime: 5 * 60 * 1000 // Cache 5 phút
+  })
+
+  const folowerSomone = useMutation({
+    mutationFn: (body: { followed_user_id: string }) => followApi.postFollow(body),
+    onSuccess: () => {
+      toast.success('Follow thành công!')
+      queryClient.invalidateQueries({ queryKey: ['randomAccounts'] })
+    },
+    onError: () => {
+      toast.error('Follow thất bại')
+    }
   })
 
   const accounts = data?.data.result || []
@@ -145,7 +158,10 @@ export default function RandomListAccounts() {
                   </div>
 
                   <div className='flex items-center gap-1.5 shrink-0'>
-                    <button className='h-9 px-4 rounded-full bg-[#1d9bf0] hover:bg-[#1d9bf0]/90 text-white font-semibold text-[14px] active:scale-95 transition-all'>
+                    <button
+                      onClick={() => folowerSomone.mutate({ followed_user_id: user._id })}
+                      className='h-9 px-4 rounded-full bg-[#1d9bf0] hover:bg-[#1d9bf0]/90 text-white font-semibold text-[14px] active:scale-95 transition-all'
+                    >
                       Theo dõi
                     </button>
                     <button
