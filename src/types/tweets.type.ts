@@ -131,10 +131,14 @@ export interface TweetItem {
     cover_photo: string
   }
   bookmarks: number
+  is_bookmarked?: boolean
   likes: number
+  is_liked?: boolean
   retweetCount: number
+  is_retweeted?: boolean
   CommentCount: number
   QuoteCount: number
+  parent_tweet?: TweetItem // 👈 bài gốc khi retweet
 }
 export interface FeedResult {
   tweets: TweetItem[]

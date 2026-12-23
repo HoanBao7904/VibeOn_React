@@ -11,7 +11,7 @@ export default {
   theme: {
    extend: {
       colors: {
-        background: '#0f1419 ' // sau sửa màu chính
+        background: '#0f1419' // sau sửa màu chính
       }
     }
   },

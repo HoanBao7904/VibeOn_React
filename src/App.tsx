@@ -6,15 +6,15 @@ import { AppContext } from './contexts/app.contexts'
 import { localStorageEventTarget } from './utils/auth'
 function App() {
   const routerElements = useRouteElements()
-  const { reset } = useContext(AppContext)
+  const { logout } = useContext(AppContext)
   useEffect(() => {
-    localStorageEventTarget.addEventListener('ClearStorage', reset) // lắng nghe event(reset rơi vào vòng đời mount hoặc reset thay đổi)
+    localStorageEventTarget.addEventListener('ClearStorage', logout) // lắng nghe event(reset rơi vào vòng đời mount hoặc reset thay đổi)
     return () => {
-      localStorageEventTarget.removeEventListener('ClearStorage', reset) // xóa event(reset rơi vào vòng đời unmount:"thoát khỏi page đó")
+      localStorageEventTarget.removeEventListener('ClearStorage', logout) // xóa event(reset rơi vào vòng đời unmount:"thoát khỏi page đó")
     }
-  }, [reset])
+  }, [logout])
   return (
-    <div>
+    <div className='min-h-screen bg-[#0f1419] text-[#dee3ea]'>
       {routerElements},
       <ToastContainer />
     </div>

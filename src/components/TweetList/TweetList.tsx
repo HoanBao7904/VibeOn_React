@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import InfiniteScroll from 'react-infinite-scroll-component'
 import tweetsApi from '~/apis/tweets.api'
-import Media from '../Media'
+import TweetCard from '~/components/TweetCard/TweetCard'
 
 interface Props {
   type: 'post' | 'repost'
@@ -10,8 +10,7 @@ interface Props {
 export default function TweetList({ type }: Props) {
   const limit = 5
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+  const { data, isLoading, isError, fetchNextPage, hasNextPage } = useInfiniteQuery({
     queryKey: ['history-post', limit],
     queryFn: ({ pageParam = 1 }) => tweetsApi.getHistoryPost({ page: pageParam, limit }),
     initialPageParam: 1,
@@ -71,97 +70,7 @@ export default function TweetList({ type }: Props) {
     >
       <div className='divide-y divide-[#3f4851]/60'>
         {filtered.map((tweet) => (
-          <article
-            key={tweet._id}
-            className='px-4 py-3.5 transition-colors duration-150 hover:bg-[#171c21]/60 cursor-pointer'
-          >
-            {tweet.type === 1 && (
-              <div className='mb-1.5 flex items-center gap-2.5 pl-7 text-[#bfc7d3]'>
-                <span className='material-symbols-outlined text-[16px]'>repeat</span>
-                <span className='text-xs font-semibold'>Bạn đã đăng lại</span>
-              </div>
-            )}
-
-            <div className='flex gap-3'>
-              <div className='shrink-0'>
-                <img
-                  className='h-10 w-10 rounded-full border border-[#3f4851]/40 object-cover'
-                  src={tweet.user.avatar}
-                  alt={tweet.user.name}
-                />
-              </div>
-
-              <div className='min-w-0 flex-1'>
-                <div className='flex items-center justify-between gap-2'>
-                  <div className='flex min-w-0 flex-wrap items-center gap-1'>
-                    <span className='truncate text-[15px] font-bold text-[#dee3ea] hover:underline'>
-                      {tweet.user.name}
-                    </span>
-                    <span className='truncate text-[15px] text-[#bfc7d3]'>@{tweet.user.username}</span>
-                    <span className='text-[#bfc7d3]'>·</span>
-                    <time className='text-[15px] text-[#bfc7d3] hover:underline'>
-                      {new Date(tweet.created_at).toLocaleDateString('vi-VN')}
-                    </time>
-                  </div>
-                  <button className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#bfc7d3] hover:bg-[#1d9bf0]/10 hover:text-[#1d9bf0]'>
-                    <span className='material-symbols-outlined text-[18px]'>more_horiz</span>
-                  </button>
-                </div>
-
-                <p className='mt-1 whitespace-pre-line text-[15px] leading-relaxed text-[#dee3ea]'>
-                  {tweet.content}
-                  {tweet.hashtags?.map((tag) => (
-                    <span key={tag._id} className='ml-1 text-[#1d9bf0] hover:underline'>
-                      #{tag.name}
-                    </span>
-                  ))}
-                </p>
-
-                {tweet.medias?.length > 0 && (
-                  <div className='mt-3'>
-                    <Media medias={tweet.medias} />
-                  </div>
-                )}
-
-                <div className='mt-3 flex max-w-[460px] items-center justify-between text-[#bfc7d3]'>
-                  <button className='group flex items-center gap-1.5 transition-colors hover:text-[#1d9bf0]'>
-                    <span className='flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#1d9bf0]/10'>
-                      <span className='material-symbols-outlined text-[18px]'>chat_bubble_outline</span>
-                    </span>
-                    <span className='text-[13px]'>{tweet.CommentCount}</span>
-                  </button>
-
-                  <button className='group flex items-center gap-1.5 hover:text-[#53d957] transition-colors'>
-                    <span className='flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#01ba7c]/10'>
-                      <span className='material-symbols-outlined text-[19px]'>repeat</span>
-                    </span>
-                    <span className='text-[13px] font-semibold'>{tweet.retweetCount}</span>
-                  </button>
-
-                  <button className='group flex items-center gap-1.5 transition-colors hover:text-[#ff5693]'>
-                    <span className='flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#ff5693]/10'>
-                      <span className='material-symbols-outlined text-[18px]'>favorite_border</span>
-                    </span>
-                    <span className='text-[13px]'>{tweet.likes}</span>
-                  </button>
-
-                  <button className='group flex items-center gap-1.5 transition-colors hover:text-[#1d9bf0]'>
-                    <span className='flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#1d9bf0]/10'>
-                      <span className='material-symbols-outlined text-[18px]'>bookmark_border</span>
-                    </span>
-                    <span className='text-[13px]'>{tweet.bookmarks}</span>
-                  </button>
-
-                  <button className='group flex items-center gap-1.5 transition-colors hover:text-[#1d9bf0]'>
-                    <span className='flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#1d9bf0]/10'>
-                      <span className='material-symbols-outlined text-[18px]'>bar_chart</span>
-                    </span>
-                    <span className='text-[13px]'>{tweet.user_views}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
+          <TweetCard key={tweet._id} tweet={tweet} />
         ))}
       </div>
     </InfiniteScroll>

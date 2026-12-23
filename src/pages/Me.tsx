@@ -11,7 +11,7 @@ const TABS = ['Bài Đăng', 'Bài Đăng Lại']
 
 export default function Me() {
   const [modalType, setModalType] = useState<'follower' | 'following' | null>(null)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
   const [activeTab, setActiveTab] = useState(0)
   const { data } = useQuery({
     queryKey: ['users/me'],
@@ -160,17 +160,27 @@ export default function Me() {
       </div>
 
       {/* Tabs */}
-      <div className='flex w-full items-center overflow-x-auto bg-background [&::-webkit-scrollbar]:hidden'>
+      {/* Tabs */}
+      <div className='flex w-full items-center border-b border-[#30353b]/50 bg-background px-2 sm:px-4 [&::-webkit-scrollbar]:hidden'>
         {TABS.map((tab, i) => (
           <button
             key={tab}
-            className={`relative min-w-[90px] flex-1 whitespace-nowrap py-3 text-center text-sm font-semibold transition-colors ${
-              i === 0 ? 'text-[#dee3ea]' : 'text-[#bfc7d3] hover:bg-[#171c21] hover:text-[#dee3ea]'
+            type='button'
+            onClick={() => setActiveTab(i)}
+            className={`group relative flex-1 whitespace-nowrap py-3.5 text-center text-[15px] font-semibold outline-none transition-colors ${
+              activeTab === i ? 'text-[#dee3ea]' : 'text-[#bfc7d3] hover:bg-[#171c21]/60 hover:text-[#dee3ea]'
             }`}
           >
             {tab}
-            {i === 0 && (
-              <span className='absolute bottom-0 left-1/2 h-1 w-12 -translate-x-1/2 rounded-full bg-[#1d9bf0]' />
+
+            {/* Thanh gạch chân màu xanh của tab đang active */}
+            {activeTab === i && (
+              <span className='absolute bottom-0 left-1/2 h-1 w-16 -translate-x-1/2 rounded-full bg-[#1d9bf0]' />
+            )}
+
+            {/* Hiệu ứng hover nhẹ để dễ nhận biết */}
+            {activeTab !== i && (
+              <span className='absolute bottom-0 left-1/2 h-1 w-0 -translate-x-1/2 rounded-full bg-[#bfc7d3]/40 transition-all duration-200 group-hover:w-10' />
             )}
           </button>
         ))}

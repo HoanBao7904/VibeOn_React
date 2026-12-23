@@ -9,6 +9,15 @@ export interface BookParams {
 const apiBooks = {
   getHistoryBooks(params: BookParams) {
     return http.get<GetTweetList>('/bookmarks/history', { params })
+  },
+  bookMarkTweet(tweet_id: string) {
+    return http.post('/bookmarks/', { tweet_id })
+  },
+  unBookMarkTweet(tweet_id: string) {
+    return http.delete(`/bookmarks/tweets/${tweet_id}`)
+  },
+  unBookMarkId(tweet_id: string) {
+    return http.post(`/bookmarks/${tweet_id}`)
   }
 }
 
