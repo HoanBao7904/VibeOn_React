@@ -1,5 +1,5 @@
 import type { Media, TweetAudience, TweetType } from './enum.type'
-import type { SuccessReponseApi } from './utils.type'
+import type { SuccessReponseApi, SuccessReponseApi1 } from './utils.type'
 
 // Create tweet request
 export interface BodyCreateTweet {
@@ -148,6 +148,6 @@ export interface FeedResult {
   total_page: number
 }
 
-export type GetNewFeeds = SuccessReponseApi<FeedResult>
+export type GetNewFeeds = SuccessReponseApi1<FeedResult>
 export type GetTweetList = GetNewFeeds
 export type getHistoryPost = GetNewFeeds

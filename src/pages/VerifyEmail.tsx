@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import authApi from '~/apis/auth.api'
@@ -16,8 +16,8 @@ export default function VerifyEmail() {
   const verifyMutation = useMutation({
     mutationFn: () => authApi.verifyEmailApi(token),
     onSuccess: (data) => {
-      setAccessToken(data.data.result.acess_token)
-      setRefetchToken(data.data.result.refresh_token)
+      setAccessToken(data.data.result?.access_token)
+      setRefetchToken(data.data.result?.refresh_token)
       toast.success(data.data.message)
       navigate('/login')
     },

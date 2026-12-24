@@ -28,7 +28,7 @@ export default function EmailVerifyPending() {
     onSuccess: (data) => {
       toast.success(data.data.message || 'Xác thực thành công!')
       if (data.data.result) {
-        setAccessToken(data.data.result.acess_token)
+        setAccessToken(data.data.result.access_token)
         setRefetchToken(data.data.result.refresh_token)
       }
       // navigate('/login') // Chuyển về trang chủ

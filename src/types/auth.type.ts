@@ -1,6 +1,6 @@
-import type { SuccessReponseApi } from './utils.type'
+import type { SuccessReponseApi, SuccessReponseApi1 } from './utils.type'
 
-export type RegisterAndLoginResponse = SuccessReponseApi<{
+export type RegisterAndLoginResponse = SuccessReponseApi1<{
   access_token: string
   refresh_token: string
   user_id: string

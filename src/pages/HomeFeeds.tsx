@@ -28,25 +28,24 @@ export default function HomeFeeds() {
   const queryConfig = useQueryConfig()
   const limit = Number(queryConfig.limit) || 10
   const { profile } = useContext(AppContext)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { data, isLoading, isError, isFetching, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ['tweets/newsfeed', profile?._id, queryConfig],
-      queryFn: ({ pageParam = 1 }) =>
-        tweetsApi.getNewFeeds({
-          ...queryConfig,
-          page: String(pageParam),
-          limit: String(limit)
-        }),
-      initialPageParam: 1,
-      getNextPageParam: (lastPage) => {
-        const result = lastPage.data?.result
-        if (!result) return undefined
-        const { page, total_page } = result
-        return page < total_page ? page + 1 : undefined
-      },
-      staleTime: 1000 * 60 * 3
-    })
+
+  const { data, isLoading, isError, isFetching, refetch, fetchNextPage, hasNextPage } = useInfiniteQuery({
+    queryKey: ['tweets/newsfeed', profile?._id, queryConfig],
+    queryFn: ({ pageParam = 1 }) =>
+      tweetsApi.getNewFeeds({
+        ...queryConfig,
+        page: String(pageParam),
+        limit: String(limit)
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const result = lastPage.data?.result
+      if (!result) return undefined
+      const { page, total_page } = result
+      return page < total_page ? page + 1 : undefined
+    },
+    staleTime: 1000 * 60 * 3
+  })
 
   const tweets = data?.pages.flatMap((p) => p.data.result?.tweets ?? []) ?? []
 

@@ -48,9 +48,9 @@ class Http {
         if (url?.endsWith('/login') || url?.endsWith('/register')) {
           const data = response.data as RegisterAndLoginResponse
 
-          this.accessToken = data.result.access_token
+          this.accessToken = data.result?.access_token
 
-          this.refreshToken = data.result.refresh_token
+          this.refreshToken = data.result?.refresh_token
 
           setAccessToken(this.accessToken)
           setRefetchToken(this.refreshToken)

@@ -1,6 +1,11 @@
 import type { InternalAxiosRequestConfig } from 'axios'
 import type { MediaTypeParams, PeopleFollowParam } from './enum.type'
 
+export interface SuccessReponseApi1<T> {
+  message: string
+  result: T // required
+}
+
 export interface SuccessReponseApi<Data> {
   message: string
   result?: Data

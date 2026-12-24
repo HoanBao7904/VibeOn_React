@@ -1,5 +1,5 @@
 import type { GetNotifacations } from '~/types/notification.types'
-import type { SuccessReponseApi } from '~/types/utils.type'
+import type { SuccessReponseApi1 } from '~/types/utils.type'
 import { http } from '~/utils/http'
 
 interface Params {
@@ -9,7 +9,7 @@ interface Params {
 
 const apiNotifacations = {
   getNotifications(params: Params) {
-    return http.get<SuccessReponseApi<GetNotifacations>>('/notifications', { params })
+    return http.get<SuccessReponseApi1<GetNotifacations>>('/notifications', { params })
   },
   readNotification(body: { _id: string }) {
     return http.put('/notifications/readNotifacation', body)

@@ -27,7 +27,7 @@ export default function FollowModal({ isOpen, onClose, type, ownerName }: Follow
     },
     // Gộp các trang thành 1 mảng user phẳng
     select: (data) => ({
-      users: data.pages.flatMap((p) => p.data.result.map((item) => item.following)),
+      users: data.pages.flatMap((p) => p.data.result?.map((item) => item.following)),
       total: data.pages[0]?.data.total ?? 0
     }),
     enabled: isOpen // đóng modal thì không gọi API
@@ -126,12 +126,12 @@ export default function FollowModal({ isOpen, onClose, type, ownerName }: Follow
             >
               {users.map((user) => (
                 <div
-                  key={user._id}
+                  key={user?._id}
                   className='flex items-start justify-between gap-3 rounded-xl p-2 transition-colors hover:bg-[#252a30]/60'
                 >
                   <div className='flex min-w-0 items-start gap-3'>
                     <div className='relative shrink-0'>
-                      {user.avatar ? (
+                      {user?.avatar ? (
                         <img
                           src={user.avatar}
                           alt={user.name}
@@ -139,24 +139,24 @@ export default function FollowModal({ isOpen, onClose, type, ownerName }: Follow
                         />
                       ) : (
                         <div className='flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-[#01ba7c] to-[#1d9bf0] font-bold uppercase text-[#003823] ring-1 ring-[#4adf9d]/50'>
-                          {user.name.charAt(0) || 'U'}
+                          {user?.name.charAt(0) || 'U'}
                         </div>
                       )}
                     </div>
 
                     <div className='flex min-w-0 flex-col'>
                       <span className='cursor-pointer truncate text-[14px] font-bold text-white hover:underline'>
-                        {user.name}
+                        {user?.name}
                       </span>
-                      <span className='truncate text-[13px] text-[#bfc7d3]'>@{user.username}</span>
+                      <span className='truncate text-[13px] text-[#bfc7d3]'>@{user?.username}</span>
                     </div>
                   </div>
 
                   <div className='flex shrink-0 items-center gap-2'>
                     {type === 'follower' ? (
-                      <RemoveFollowerButton userId={user._id} />
+                      <RemoveFollowerButton userId={user?._id ?? ''} />
                     ) : (
-                      <FollowButton userId={user._id} isFollowing={user.is_following} />
+                      <FollowButton userId={user?._id ?? ''} isFollowing={user?.is_following ?? false} />
                     )}
                     {/* <FollowButton userId={user._id} isFollowing={user.is_following} /> */}
                   </div>

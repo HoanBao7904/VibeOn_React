@@ -22,6 +22,8 @@ export default function RemoveFollowerButton({ userId }: Props) {
     }
   })
 
+  if (!userId) return null
+
   return (
     <button
       type='button'
